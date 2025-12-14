@@ -35,10 +35,10 @@ pbp_cols = ['posteam', 'posteam_type', 'side_of_field', 'yardline_100',
             'pass_length', 'defteam', 'week', 'roof', 'surface', 'home_coach', 
             'away_coach', 'score_differential']
 
-# data = nfl.load_pbp(seasons=[2025]).to_pandas()
-# data = data[pbp_cols]
+data = nfl.load_pbp(seasons=[2025]).to_pandas()
+data = data[pbp_cols]
 # data.to_csv('./nfl_2025_new.csv', index=False);
-data = pd.read_csv('./nfl_2025_new.csv')
+# data = pd.read_csv('./nfl_2025_new.csv')
 
 o_data = data[(data['play_type'] == 'run') | (data['play_type'] == 'pass')].copy()
 o_data['play'] = o_data.apply (lambda row: getPlayCategorization(row), axis=1)
