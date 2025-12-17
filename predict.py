@@ -5,19 +5,25 @@ Loads pickled encoder and model to make predictions on new plays
 """
 
 import pickle
+import gzip
 import pandas as pd
 import numpy as np
+import sys
 from sklearn.preprocessing import StandardScaler
 
 # Load the pickled encoder, scaler, and model
-with open("onehotencoder.pickle", "rb") as f:
+with gzip.open("onehotencoder.pickle.gz", "rb") as f:
     enc = pickle.load(f)
 
-with open("scaler.pickle", "rb") as f:
+with gzip.open("scaler.pickle.gz", "rb") as f:
     scaler = pickle.load(f)
 
-with open("play_predict.pickle", "rb") as f:
+with gzip.open("play_predict.pickle.gz", "rb") as f:
     clf = pickle.load(f)
+
+print("clf size:", sys.getsizeof(clf))
+print("scaler size:", sys.getsizeof(scaler))
+print("enc size:", sys.getsizeof(enc))
 
 def predict_play(posteam, game_half, defteam, home_coach, away_coach, 
                  yardline_100, quarter_seconds_remaining, half_seconds_remaining, 
@@ -93,6 +99,8 @@ def predict_play(posteam, game_half, defteam, home_coach, away_coach,
     # Make prediction
     prediction = clf.predict(input_data)[0]
     probabilities = clf.predict_proba(input_data)[0]
+
+    print("clf size 2:", sys.getsizeof(clf))
     prob_dict = dict(zip(clf.classes_, probabilities))
     
     return prediction, prob_dict

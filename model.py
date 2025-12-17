@@ -104,7 +104,7 @@ X_train, X_test, y_train, y_test = train_test_split(X_smote, Y_smote, test_size=
 # for i in range(100, 300):
 
 # Optimized ExtraTreesClassifier with best hyperparameters
-clf = ExtraTreesClassifier(n_estimators=400, max_depth=30, min_samples_split=2, min_samples_leaf=1, 
+clf = ExtraTreesClassifier(n_estimators=40, max_depth=50, min_samples_split=2, min_samples_leaf=1, 
                            random_state=42, n_jobs=-1, max_features='sqrt')
 clf.fit(X_train, y_train)
 y_pred = clf.predict(X_test)
@@ -129,12 +129,14 @@ sns.heatmap(cm, cmap ='RdYlGn', linewidths = 0.30, annot = True, fmt='g')
 expl = sorted(list(zip(clf.feature_names_in_, clf.feature_importances_)), key = lambda x: x[1])
 
 import pickle
+import gzip
 
-with open("onehotencoder.pickle", "wb") as f:
+# Save compressed pickles to reduce disk usage
+with gzip.open("onehotencoder.pickle.gz", "wb") as f:
     pickle.dump(enc, f)
 
-with open("scaler.pickle", "wb") as f:
+with gzip.open("scaler.pickle.gz", "wb") as f:
     pickle.dump(scaler, f)
     
-with open("play_predict.pickle", "wb") as f:
+with gzip.open("play_predict.pickle.gz", "wb") as f:
     pickle.dump(clf, f)

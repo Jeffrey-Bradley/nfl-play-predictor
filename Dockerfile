@@ -12,7 +12,15 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy the rest of your API code (only Python sources)
 # Note: this copies .py files from the build context root into /app
-COPY *.py .
+COPY *.py ./
+
+RUN python model.py
+
+# copy any pickle files (plain or gzip-compressed)
+# COPY *.pickle.gz ./
+
+
+EXPOSE 8080
 
 # Define the command to run your API
-CMD ["sh", "-c", "python model.py && uvicorn web:app --port 8080"]
+CMD ["sh", "-c", "uvicorn web:app --host 0.0.0.0 --port 8080"]
