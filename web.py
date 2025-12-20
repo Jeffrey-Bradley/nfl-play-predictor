@@ -3,9 +3,18 @@ from pydantic import BaseModel
 from typing import Optional
 import pandas
 
-from predict import predict_play
+from predict import predict_play, get_possible_coaches
+from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 
 class PlayRequest(BaseModel):
@@ -31,6 +40,12 @@ class PlayRequest(BaseModel):
 def read_root():
     return {"message": "NFL Play Predictor API"}
 
+@app.get("/coaches")
+def get_coaches():
+    try:
+        return get_possible_coaches()
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Error retrieving coaches: {e}")
 
 @app.post("/predict")
 def predict_endpoint(payload: PlayRequest):

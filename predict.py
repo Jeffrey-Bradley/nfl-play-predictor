@@ -21,9 +21,30 @@ with gzip.open("scaler.pickle.gz", "rb") as f:
 with gzip.open("play_predict.pickle.gz", "rb") as f:
     clf = pickle.load(f)
 
-print("clf size:", sys.getsizeof(clf))
-print("scaler size:", sys.getsizeof(scaler))
-print("enc size:", sys.getsizeof(enc))
+
+
+def get_possible_coaches():
+    """
+    Extract the set of coach names present in the OneHotEncoder used by this project.
+
+    Returns:
+        List[str]: Sorted list of unique coach names found in encoder feature names
+                   (combines both `home_coach` and `away_coach` categories).
+    """
+    try:
+        feature_names = list(enc.get_feature_names_out())
+    except Exception:
+        # If encoder isn't available or doesn't implement the method, return empty list
+        return []
+
+    coaches = set()
+    for fname in feature_names:
+        if fname.startswith('home_coach_'):
+            coaches.add(fname[len('home_coach_'):])
+        elif fname.startswith('away_coach_'):
+            coaches.add(fname[len('away_coach_'):])
+
+    return sorted(coaches)
 
 def predict_play(posteam, game_half, defteam, home_coach, away_coach, 
                  yardline_100, quarter_seconds_remaining, half_seconds_remaining, 

@@ -1,0 +1,149 @@
+openapi: 3.0.3
+info:
+  title: NFL Play Predictor API
+  description: Predict the next NFL play type given the current game state.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8000
+paths:
+  /:
+    get:
+      summary: Root
+      description: Returns a short status message for the API.
+      responses:
+        '200':
+          description: Service information
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: NFL Play Predictor API
+  /predict:
+    post:
+      summary: Predict next play type
+      description: Accepts a game-state payload and returns a predicted play type with class probabilities.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PlayRequest'
+      responses:
+        '200':
+          description: Prediction result
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PredictionResponse'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+        '500':
+          description: Internal server error
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  detail:
+                    type: string
+components:
+  schemas:
+    PlayRequest:
+      type: object
+      required:
+        - posteam
+        - game_half
+        - defteam
+        - home_coach
+        - away_coach
+        - yardline_100
+        - quarter_seconds_remaining
+        - half_seconds_remaining
+        - game_seconds_remaining
+        - ydstogo
+        - drive
+        - down
+        - qtr
+        - posteam_score
+        - defteam_score
+        - week
+      properties:
+        posteam:
+          type: string
+          example: KC
+        game_half:
+          type: string
+          description: 'Half1 or Half2'
+          example: Half1
+        defteam:
+          type: string
+          example: BUF
+        home_coach:
+          type: string
+          example: Sean McDermott
+        away_coach:
+          type: string
+          example: Andy Reid
+        yardline_100:
+          type: number
+          format: float
+          example: 35.0
+        quarter_seconds_remaining:
+          type: number
+          format: float
+          example: 900.0
+        half_seconds_remaining:
+          type: number
+          format: float
+          example: 1800.0
+        game_seconds_remaining:
+          type: number
+          format: float
+          example: 3600.0
+        ydstogo:
+          type: number
+          format: float
+          example: 7
+        drive:
+          type: integer
+          example: 1
+        down:
+          type: integer
+          example: 2
+        qtr:
+          type: integer
+          description: Quarter number (1-4)
+          example: 1
+        posteam_score:
+          type: integer
+          example: 0
+        defteam_score:
+          type: integer
+          example: 0
+        week:
+          type: integer
+          example: 1
+    PredictionResponse:
+      type: object
+      properties:
+        prediction:
+          type: string
+          description: Predicted play type (e.g., pass_deep, pass_middle, run_left)
+          example: pass_short
+        probabilities:
+          type: object
+          additionalProperties:
+            type: number
+            format: float
+          description: Mapping of play type to probability
+
